@@ -1,0 +1,12 @@
+# Serving dependencies. numpy / pandas / scipy / scikit-learn / joblib are pinned to the
+# versions the model artifact is pickled with: build the artifact (python -m src.inference.artifact)
+# in an environment with the SAME versions, or the API will warn at start-up and may fail to load it.
+fastapi==0.143.0
+uvicorn[standard]==0.54.0
+pydantic==2.14.0
+numpy==2.4.4
+pandas==3.0.2
+scipy==1.17.1
+scikit-learn==1.8.0
+joblib==1.5.3
+pyarrow==23.0.1

@@ -1,0 +1,6 @@
+# Tools for running the tests and linting. Install with: pip install -r requirements-dev.txt
+-r requirements.txt
+-r app/requirements.txt  # Streamlit UI and app tests
+pytest==9.1.1
+httpx==0.28.1   # needed by FastAPI's TestClient
+ruff==0.17.0

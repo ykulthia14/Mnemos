@@ -1,0 +1,3 @@
+# width="stretch" on buttons needs a recent Streamlit; pinned to the version this app was tested with.
+streamlit==1.65.0
+requests==2.33.1

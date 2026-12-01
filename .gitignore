@@ -1,0 +1,51 @@
+# --- Secrets ------------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# --- Data (recreate with src/data/download.py and clean.py) -------------
+data/raw/*
+data/processed/*
+!data/README.md
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# --- Models and experiment artifacts ------------------------------------
+mlruns/
+mlartifacts/
+models/
+*.pkl
+*.joblib
+*.pt
+*.h5
+
+# --- Python -------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Jupyter ------------------------------------------------------------
+.ipynb_checkpoints/
+
+# --- Docker -------------------------------------------------------------
+docker-compose.override.yml
+pgdata/
+
+# --- Editors and OS -----------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# --- Local archives and logs --------------------------------------------
+*.zip
+*.log

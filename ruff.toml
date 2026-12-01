@@ -1,0 +1,12 @@
+# Lint rules: real bugs and dead code (pyflakes, bugbear) plus basic style (pycodestyle).
+# Deliberately modest: CI should fail on problems, not on taste.
+line-length = 120
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "B"]
+
+[lint.flake8-bugbear]
+# FastAPI's dependency-injection idiom (`x = Depends(...)`, `k = Query(...)`) in argument
+# defaults is intentional, not the mutable-default mistake B008 is looking for.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]

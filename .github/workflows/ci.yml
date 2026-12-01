@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer push to the same branch makes the older run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"  # matches the Dockerfiles; the model artifact is a pickle, so versions matter
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install ruff (same pinned version as requirements-dev.txt)
+        run: pip install "ruff==$(grep -oP '(?<=^ruff==)[0-9.]+' requirements-dev.txt)"
+      - name: Ruff
+        run: ruff check .
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            app/requirements.txt
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Pytest
+        run: pytest -q
+
+  docker:
+    name: Build ${{ matrix.image }} image
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: api
+            context: .          # the API image needs src/ as well as api/
+            dockerfile: api/Dockerfile
+            check: python -c "import api.main, src.inference.pipeline; print('api image OK')"
+          - image: app
+            context: app        # the app only talks to the API over HTTP
+            dockerfile: app/Dockerfile
+            check: python -c "import streamlit, requests, api_client; print('app image OK')"
+          - image: training
+            context: .          # the training image needs the root requirements.txt and src/
+            dockerfile: training/Dockerfile
+            check: python -c "import src.train; print('training image OK')"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build (not pushed)
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          load: true
+          push: false
+          tags: movie-recommender-${{ matrix.image }}:ci
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,scope=${{ matrix.image }},mode=max
+      - name: Check the image has everything it needs
+        run: docker run --rm movie-recommender-${{ matrix.image }}:ci ${{ matrix.check }}

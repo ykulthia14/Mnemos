@@ -1,0 +1,19 @@
+# Keep the build context small and the image free of data, secrets and caches.
+.git
+.github
+.env
+.env.*
+!.env.example
+data/
+models/
+mlruns/
+mlartifacts/
+notebooks/
+tests/
+**/__pycache__
+*.pyc
+.pytest_cache
+.venv
+venv
+*.joblib
+*.pkl

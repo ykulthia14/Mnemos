@@ -1,0 +1,15 @@
+# Dependencies of the training job (everything under src/ that the data and training steps import).
+# Same pins as the root requirements.txt, minus the web stack, so models trained here load in the API image.
+numpy==2.4.4
+pandas==3.0.2
+scipy==1.17.1
+scikit-learn==1.8.0
+joblib==1.5.3
+pyarrow==25.0.1
+requests==2.33.1
+tqdm==4.70.1
+python-dotenv==1.2.2
+# MLflow client. It depends on fastapi and pydantic itself, so those are pinned to the tested versions.
+mlflow-skinny==3.17.1
+fastapi==0.147.0
+pydantic==2.14.1
