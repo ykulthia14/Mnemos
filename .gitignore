@@ -13,7 +13,7 @@ data/processed/*
 # --- Models and experiment artifacts ------------------------------------
 mlruns/
 mlartifacts/
-models/
+/models/
 *.pkl
 *.joblib
 *.pt
